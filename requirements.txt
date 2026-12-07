@@ -1,0 +1,6 @@
+torch>=1.12
+numpy>=1.21
+scipy>=1.7
+matplotlib>=3.5
+pillow>=9
+pytest>=7

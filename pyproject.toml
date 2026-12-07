@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "darbouxadam"
+version = "1.0.0"
+description = "DarbouxAdam: optimization of symplectic weights with canonical updates"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["torch>=1.12", "numpy>=1.21", "scipy>=1.7"]
+
+[project.optional-dependencies]
+analysis = ["matplotlib>=3.5", "pillow>=9"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["darbouxadam"]
