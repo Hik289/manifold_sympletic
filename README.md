@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>DarbouxAdam: Coordinate-Free Optimization on the Symplectic Group</h1>
+  <h1>DarbouxAdam: Covariance-Whitened Adaptive Optimization on the Symplectic Group</h1>
   <p>
     <a href="#-citation"><img alt="ICML 2027" src="https://img.shields.io/badge/ICML-2027-4b44ce.svg"></a>
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green.svg"></a>
@@ -38,7 +38,7 @@
 | **Guarantees** | Exact symplecticity for every step size, equivariance under canonical changes of the input coordinates, condition number one at linear Hamiltonian teachers, rollout error linear in the horizon. |
 | **Cost per step** | One symmetric eigendecomposition and one matrix exponential of size $2n$. |
 | **Fast check** | `python -m pytest tests -q` |
-| **Reproduction** | `bash scripts/reproduce_chains.sh`, `bash scripts/reproduce_coordinates.sh` (each with `NOISE=0.01` for noisy data) |
+| **Reproduction** | `bash scripts/reproduce_chains.sh`, `bash scripts/reproduce_coordinates.sh` (each with `NOISE=0.01` for noisy data), `bash scripts/reproduce_sympnets.sh lattices` |
 
 ## 🧩 Method
 
@@ -78,43 +78,75 @@ All methods train the same model on the same data for 2000 epochs from the ident
 is selected by validation error from its grid, and each configuration is trained once.
 
 **Mass–spring chains with exact data.** Relative error of the learned map in the energy norm; $r$ is the mass
-ratio and $\tau$ the sampling interval as a fraction of the shortest period. Errors below $10^{-13}$ are at the
-level of double-precision rounding.
+ratio and $\tau$ the sampling interval as a fraction of the shortest period. ✓: below $10^{-13}$, the level of
+double-precision rounding. Floor: number of the seven settings at the rounding level.
 
-| Method | $r=1$, $\tau=0.1$ | $r=1$, $\tau=0.45$ | $r=10^2$, $\tau=0.1$ | $r=10^2$, $\tau=0.45$ | $r=10^4$, $\tau=0.1$ | $r=10^4$, $\tau=0.45$ | $n=16$, $r=10^2$ |
-| :-- | :--: | :--: | :--: | :--: | :--: | :--: | :--: |
-| Adam, unconstrained | &lt;1e-13 | &lt;1e-13 | 6.4e-8 | 9.7e-11 | 3.1e-7 | 1.4e-5 | 2.4e-7 |
-| Adam + penalty | 2.3e-6 | 2.9e-11 | 1.5e-5 | 5.5e-6 | 7.6e-4 | 6.8e-3 | 6.8e-5 |
-| Cayley coordinates | &lt;1e-13 | 1.5e-1 | 7.4e-13 | 4.9e-5 | 6.7e-10 | 2.7e-2 | 1.6e-13 |
-| Exponential coordinates | &lt;1e-13 | 2.9e-2 | 1.5e-9 | 4.2e-5 | 2.1e-6 | 2.7e-2 | 2.7e-9 |
-| Triangular factors | 2.4e-8 | &lt;1e-13 | 2.2e-8 | &lt;1e-13 | 2.4e-5 | 9.5e-8 | 1.0e-7 |
-| RSGD, left-invariant | &lt;1e-13 | 1.7e-13 | 4.1e-13 | 1.5e-12 | 1.6e-1 | &gt;1 | 1.1e-12 |
-| Lie-algebra Adam | &lt;1e-13 | &lt;1e-13 | 3.5e-9 | &lt;1e-13 | 3.4e-12 | 3.4e-11 | &lt;1e-13 |
-| RSGD, Euclidean | &lt;1e-13 | &lt;1e-13 | &lt;1e-13 | &lt;1e-13 | 2.5e-10 | 1.5e-10 | &lt;1e-13 |
-| **DarbouxAdam (ours)** | **&lt;1e-13** | **&lt;1e-13** | **&lt;1e-13** | **&lt;1e-13** | **&lt;1e-13** | **&lt;1e-13** | **&lt;1e-13** |
+| Method | $r=1$, $\tau=0.1$ | $r=1$, $\tau=0.45$ | $r=10^2$, $\tau=0.1$ | $r=10^2$, $\tau=0.45$ | $r=10^4$, $\tau=0.1$ | $r=10^4$, $\tau=0.45$ | $n=16$, $r=10^2$ | Floor |
+| :-- | :--: | :--: | :--: | :--: | :--: | :--: | :--: | :--: |
+| Adam, unconstrained | ✓ | ✓ | 5.9e-8 | 9.7e-11 | 3.4e-7 | 1.4e-5 | 2.4e-7 | 2/7 |
+| Adam + penalty | 2.3e-6 | 2.9e-11 | 1.5e-5 | 5.5e-6 | 7.6e-4 | 6.8e-3 | 6.8e-5 | 0/7 |
+| Cayley coordinates | ✓ | 1.5e-1 | 7.4e-13 | 4.9e-5 | 6.7e-10 | 2.7e-2 | 1.6e-13 | 1/7 |
+| Exponential coordinates | ✓ | 2.9e-2 | 1.5e-9 | 4.2e-5 | 2.1e-6 | 2.7e-2 | 2.7e-9 | 1/7 |
+| Triangular factors | 2.4e-8 | ✓ | 2.2e-8 | ✓ | 2.4e-5 | 9.5e-8 | 1.0e-7 | 2/7 |
+| RSGD, left-invariant | ✓ | 1.7e-13 | 4.1e-13 | 1.5e-12 | 1.6e-1 | &gt;1 | 2.3e-13 | 1/7 |
+| Lie-algebra Adam | ✓ | ✓ | 3.5e-9 | ✓ | 3.4e-12 | 3.4e-11 | ✓ | 4/7 |
+| RSGD, Euclidean | ✓ | ✓ | ✓ | ✓ | 2.5e-10 | 1.5e-10 | ✓ | 5/7 |
+| **DarbouxAdam (ours)** | **✓** | **✓** | **✓** | **✓** | **✓** | **✓** | **✓** | **7/7** |
+
+DarbouxAdam is the only method that learns the teacher to the rounding level at every mass ratio. As the masses
+spread, the condition number of every fixed geometry grows with the mass ratio and the other methods stall, while
+the metric of DarbouxAdam matches the curvature of the loss at every mass ratio.
 
 <p align="center">
-  <img src="assets/fig_teacher.png" width="96%" alt="Training curves, step-size robustness and squeezed coordinates">
+  <img src="assets/fig_teacher.png" width="96%" alt="Training curves, step sizes, squeezed coordinates and noisy rollouts on mass-spring chains">
 </p>
 
-DarbouxAdam is the only method that reaches the rounding floor in every setting. As the masses spread, every fixed
-geometry falls behind, and the range of good step sizes of DarbouxAdam does not shrink (middle panel). When the data
-are written in squeezed canonical coordinates $x'=Ax$ (right panel), its error stays near the rounding level while
-the other methods lose many orders of magnitude.
+(a) DarbouxAdam reaches the rounding level at the first evaluation. (b) Every step size of the grid works, so the
+step size is easy to choose. (c) In squeezed canonical coordinates $x'=Ax$ only the rounding error of the squeezed
+coordinates remains, while the other methods lose up to twelve orders of magnitude. (d) With one percent observation
+noise, the exact methods keep the energy error of long rollouts bounded, and DarbouxAdam keeps it lowest.
 
-**Noisy observations and long rollouts.** With one percent observation noise every exact method reaches the
-noise floor, and the differences appear over long horizons. The energy errors of unconstrained Adam and the penalty
-method grow without bound, every exact method keeps the energy bounded, and DarbouxAdam keeps it lowest at mass
+**SympNets on nonlinear lattices.** G-SympNets with seven symplectic weights on FPUT-α, Toda and Klein–Gordon
+lattices (16 sites, masses spread over a ratio of $10^3$), observed in squeezed canonical coordinates with squeeze $s$.
+
+<p align="center">
+  <img src="assets/fig_nonlinear.png" width="96%" alt="Relative test error of SympNets on nonlinear lattices versus the squeeze of the coordinates">
+</p>
+
+| Relative test error at $s=3$ ($\times10^{-5}$) | FPUT-α | Toda | Klein–Gordon |
+| :-- | :--: | :--: | :--: |
+| Best other method | 800 | 790 | 710 |
+| DarbouxAdam without the Lyapunov solve | 180 | 170 | 230 |
+| **DarbouxAdam (ours)** | **5.2** | **47** | **5.0** |
+| **Gain** | **154×** | **17×** | **141×** |
+
+The gain grows with the squeeze: a squeeze makes the input covariance of the first layer ill-conditioned, and the
+Lyapunov solve whitens the force with exactly this covariance. DarbouxAdam also trains much faster (panel d).
+
+**Ablations.** Number of the six step sizes $10^{-4},\dots,3\times10^{-2}$ at which each variant learns a chain to the
+rounding level. Without the Lyapunov solve the method becomes right-invariant Riemannian Adam and fails at mass
 ratio $10^4$.
+
+| Variant | $r=10^2$, $\tau=0.45$ | $r=10^4$, $\tau=0.1$ | $n=16$, $r=10^2$ |
+| :-- | :--: | :--: | :--: |
+| **DarbouxAdam (full)** | 4/6 | **6/6** | **6/6** |
+| no Lyapunov solve | 4/6 | 0/6 | **6/6** |
+| one second moment | **6/6** | **6/6** | 5/6 |
+| entrywise moment | 3/6 | 0/6 | 2/6 |
+| no momentum | 4/6 | **6/6** | **6/6** |
+| geodesic step | 2/6 | 3/6 | 3/6 |
+| Cayley step | 3/6 | 4/6 | **6/6** |
+
+**Noisy observations at mass ratio $10^4$.** Energy error of rollouts of the learned maps at both sampling intervals.
 
 <p align="center">
   <img src="assets/fig_noisy.png" width="55%" alt="Energy error of rollouts with noisy observations">
 </p>
 
 **Numerical checks of the theory.** The condition number of the loss at the teacher is one in the metric of
-DarbouxAdam at every mass ratio (left), its iterates in canonically transformed coordinates coincide with the
-original ones to rounding error (middle), and symplectic estimates have rollout errors that grow linearly rather
-than geometrically (right).
+DarbouxAdam at every mass ratio (a), its iterates in canonically transformed coordinates coincide with the
+original ones to rounding error (b), and symplectic estimates have rollout errors that grow linearly rather
+than geometrically (c).
 
 <p align="center">
   <img src="assets/fig_theory.png" width="96%" alt="Numerical checks of the theory">
@@ -160,44 +192,103 @@ left-invariant geometry, scalar, split or entrywise second moments, exponential,
 
 ## 🔁 Reproducing the Experiments
 
-The run records of the paper are in `results/` (one JSON line per run, including training curves), so all tables
-and figures can be rebuilt without retraining:
+The run records of the paper are in `results/` (one JSON line per run, with training curves and rollout errors), so
+every figure and table can be rebuilt without retraining:
 
 ```bash
-bash scripts/make_figures.sh          # figures in figures/ and Markdown tables on stdout
+bash scripts/make_figures.sh     # figures in figures/, LaTeX table bodies in results/tables/, Markdown tables on stdout
 ```
 
-To retrain, each script writes a job list and runs it with `WORKERS` parallel processes (one CPU thread each):
+| Paper | Script in `analysis/` | Output |
+| :-- | :-- | :-- |
+| Figure 1 (one step of DarbouxAdam) | `main_figure.py` | `figures/main_figure.pdf` |
+| Figure 2 (numerical checks of the theory) | `fig_theory.py` | `figures/fig_theory.pdf` |
+| Figure 3 (chains, squeezed coordinates, noisy rollouts) | `fig_teacher.py` | `figures/fig_teacher.pdf` |
+| Figure 4 (SympNets on squeezed lattices) | `fig_nonlinear.py` | `figures/fig_nonlinear.pdf` |
+| Appendix figures (training curves, noisy rollouts) | `fig_appendix.py`, `fig_noisy.py` | `figures/fig_app_curves.pdf`, `figures/fig_noisy.pdf` |
+| Table of the chains with exact data | `make_tables.py` | `results/tables/teacher0_rows.tex` |
+| Ablations and appendix tables of the chains | `make_appendix_tables.py` | `results/tables/ablation_*rows.tex`, `app_*_rows.tex` |
+| Appendix tables of the SympNets | `make_nonlinear_tables.py` | `results/tables/app_latsq_*rows.tex`, `app_classic_rows.tex` |
+| Table of numerical checks | `numerical_checks.py` | `results/tables/checks_rows.tex` |
+| Numbers quoted in the text | `make_macros.py` | `results/tables/results_macros.tex` |
+
+To retrain, each script writes a job list and runs it with `WORKERS` parallel processes of one CPU thread each. The
+job lists repeat the settings, methods and step sizes of the run records: the base grid of each method (step sizes
+$10^k$ and $3\cdot10^k$), extended by one decade at a time while the selected step size lay on an edge of the grid
+(`--grid base` keeps the base grids only). New runs are written to `runs/<family>/`, which the analysis scripts read
+instead of `results/` once it exists.
 
 ```bash
 bash scripts/reproduce_chains.sh                  # mass-spring chains, exact data
 NOISE=0.01 bash scripts/reproduce_chains.sh       # one percent observation noise
-bash scripts/reproduce_coordinates.sh             # squeezed canonical coordinates
-python analysis/summarize.py                      # tables from the new runs in runs/
+bash scripts/reproduce_coordinates.sh             # the balanced chain in squeezed canonical coordinates
+bash scripts/reproduce_sympnets.sh                # SympNets on nonlinear lattices and classical systems
+bash scripts/make_figures.sh                      # figures and tables from the new runs
 ```
 
-| Experiment | Settings | Runs | Time per job on one CPU thread |
-| :-- | :-- | :--: | :-- |
-| Mass–spring chains | 7 settings, 9 methods, 6 ablations on 3 settings | 500 per noise level | about 20 seconds |
-| Squeezed coordinates | squeeze $s=0,\dots,3$, 9 methods | 252 per noise level | about 20 seconds |
+`reproduce_sympnets.sh` first writes the datasets to `data/` (`lattices` or `classic` as first argument runs one
+family, `DEVICE=cuda` trains on a GPU). The datasets alone are generated by
+
+```bash
+cd experiments
+python make_data.py ../data fput_alpha_m1e3,toda_m1e3,klein_gordon_m1e3,pendulum,double_pendulum,henon_heiles,three_body,fput
+```
+
+The datasets are deterministic, except that the initial states of the Toda chain are drawn from a Gaussian whose
+covariance has repeated eigenvalues, so its data, and the Toda numbers of a retraining, can differ slightly between
+numerical libraries.
+
+Every reproduction script accepts `--quick` for a two-epoch smoke test on one setting (outputs in `runs/smoke/`), and
+`bash scripts/smoke_test.sh` runs the tests, all smoke tests and all figures and tables in about a minute.
+
+| Experiment | Script | Settings | Runs | CPU time per run |
+| :-- | :-- | :-- | :--: | :-- |
+| Mass–spring chains | `reproduce_chains.sh` | 7 chains, 9 methods, 6 ablations on 3 chains | 576 exact, 548 noisy | about 20 s |
+| Squeezed coordinates | `reproduce_coordinates.sh` | squeeze $s=0,0.5,\dots,3$, 9 methods | 374 exact, 252 noisy | about 20 s |
+| SympNets on lattices | `reproduce_sympnets.sh lattices` | 3 lattices, $s=0,1,2,3$, 8 methods | 708 | about 4 min |
+| SympNets on classical systems | `reproduce_sympnets.sh classic` | 5 systems, $s=0,2,3$, 8 methods | 899 | about 2 min |
+
+The remaining inputs of the figures and tables are recomputed by
+
+```bash
+python analysis/theory_checks.py     # results/theory_checks.json (Figure 2 and the table of numerical checks)
+python analysis/cost_bench.py        # results/cost.json (time per optimizer step)
+python analysis/target_scale.py      # results/target_scale.json (normalization of the SympNet errors, needs data/)
+```
 
 ## 📁 Repository Structure
 
 ```text
-darbouxadam/        the optimizer (DarbouxAdam, SympAdam variants, Euclidean RSGD) and symplectic linear algebra
-experiments/        linear Hamiltonian teachers, SympNets for nonlinear systems, training scripts, a job runner
-analysis/           figures, tables, numerical checks of the theory and timing
-results/            run records of the paper experiments
-scripts/            entry points for reproduction
-tests/              symplecticity, Lyapunov solve and equivariance tests
-assets/             figures used in this README
+darbouxadam/                 the optimizer: DarbouxAdam, SympAdam variants, Euclidean RSGD, parametrizations,
+                             symplectic linear algebra
+experiments/
+  run_teacher.py             linear chains: teachers, data and one training run
+  run_teacher_batched.py     linear chains: one method at all step sizes of its grid in lockstep
+  run_sympnet_squeezed.py    SympNets on nonlinear systems observed in squeezed canonical coordinates
+  run_sympnet.py             SympNet model (run_sympnet_batched.py: its batched version)
+  train_lib.py, batched.py   every method, unbatched and batched over step sizes
+  hamsys.py, make_data.py    Hamiltonian systems and their flow-map datasets
+  make_jobs.py, run_jobs.py  job lists of the experiments and a local parallel runner
+analysis/
+  results.py, nonlinear.py, catalog.py      run records and step-size selection by validation error
+  main_figure.py, fig_*.py                  figures
+  make_*tables.py, make_macros.py           LaTeX table bodies and the numbers quoted in the text
+  numerical_checks.py, theory_checks.py     numerical checks of the theory
+  cost_bench.py, target_scale.py            time per step, normalization of the SympNet errors
+  summarize.py                              Markdown tables
+results/                     run records (*.jsonl.gz, one JSON line per run), theory checks, timings, normalization
+scripts/                     reproduction, figures and tables, smoke test
+tests/                       optimizer and pipeline tests
+assets/                      figures used in this README
 ```
+
+The scripts write `data/`, `runs/`, `logs/`, `figures/` and `results/tables/`, which are not tracked.
 
 ## 📖 Citation
 
 ```bibtex
 @inproceedings{darbouxadam2027,
-  title     = {DarbouxAdam: Coordinate-Free Optimization on the Symplectic Group},
+  title     = {DarbouxAdam: Covariance-Whitened Adaptive Optimization on the Symplectic Group},
   author    = {DarbouxAdam contributors},
   booktitle = {International Conference on Machine Learning (ICML)},
   year      = {2027}

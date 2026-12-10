@@ -1,4 +1,5 @@
-"""Numerical checks of identities and bounds of the theory on random instances; prints a Markdown table."""
+"""Numerical checks of identities and bounds of the theory (random instances); writes the LaTeX rows to
+results/tables/checks_rows.tex and prints a Markdown table."""
 import json
 import math
 import os
@@ -94,7 +95,7 @@ def rows():
     out.append((r'$S_\star\Sigma S_\star^\top=\Sigma$ for chains with mass ratio $1,10^2,10^4$', r'\Cref{lem:h-stationary}', e))
     th = json.load(open(os.path.join(HERE, '..', 'results', 'theory_checks.json')))
     kap = max(abs(x['gn'] - 1.0) for x in th['a'])
-    out.append((r'condition number of $f$ at $S_\star$ in the metric of \ours{} equals $1$ (11 mass ratios)',
+    out.append((r'condition number of $f$ at $S_\star$ in the metric of \our{} equals $1$ (11 mass ratios)',
                 r'\Cref{thm:h-gauss-newton}', kap))
     dev = max(th['b']['ours'])
     out.append((r'equivariance under $x\mapsto Ax$ (400 steps, squeeze $e^{1.5}$)', r'\Cref{thm:f-equivariance}', dev))
@@ -118,7 +119,7 @@ def rows():
                 if prev is not None:
                     worst = max(worst, abs(err / prev - (1 - 2 * eta)))
                 prev = err
-    out.append((r'local contraction factor $1-2\eta$ of full-batch \ours{} ($\eta=0.1,0.25$; three mass ratios)',
+    out.append((r'local contraction factor $1-2\eta$ of full-batch \our{} ($\eta=0.1,0.25$; three mass ratios)',
                 r'\Cref{thm:h-local-rate}', worst))
     # 8. determinant lower bound for non-symplectic maps: sup_x0 e_k = ||H^{1/2}(S^k - S*^k)H^{-1/2}||_2
     worst = 0.0
@@ -133,7 +134,7 @@ def rows():
                 D = torch.linalg.matrix_power(S, k) - torch.linalg.matrix_power(Ss, k)
                 sup = torch.linalg.matrix_norm(Hh.T @ D @ torch.linalg.inv(Hh.T), ord=2).item()
                 worst = max(worst, lb / sup)
-    out.append((r'$\sup_{x_0}e_k(S;x_0)\ge||\det S|^{k/2n}-1|$ for perturbed chain maps ($k=10,10^2,10^3$)',
+    out.append((r'$\sup_{x_0}e_k(S;x_0)\ge\bigl|\lvert\det S\rvert^{k/2n}-1\bigr|$ for perturbed chain maps ($k=10,10^2,10^3$)',
                 r'\Cref{thm:i-nonsymplectic}', worst, 'ratio'))
     return out
 
@@ -144,13 +145,18 @@ def fmt(v, kind='err'):
     if v == 0:
         return '$0$'
     e = int(math.floor(math.log10(v)))
-    return f'${v / 10 ** e:.1f}\\cdot10^{{{e}}}$'
+    return f'${v / 10 ** e:.1f}{{\\times}}10^{{{e}}}$'
 
 
 if __name__ == '__main__':
+    lines = []
     print('| Identity or bound | Result | Value |')
     print('| :-- | :-- | :-- |')
     for row in rows():
         text, ref, val = row[:3]
         kind = row[3] if len(row) > 3 else 'err'
-        print(f'| {text} | {ref} | {fmt(val, kind)} |')
+        col = 'max.\\ ratio' if kind == 'ratio' else 'max.\\ error'
+        lines.append(f'{text} & {ref} & {fmt(val, kind)}\\\\')
+        print('| ' + ' | '.join(c.replace('|', '\\|') for c in (text, ref, fmt(val, kind))) + ' |')
+    os.makedirs(os.path.join(HERE, '..', 'results', 'tables'), exist_ok=True)
+    open(os.path.join(HERE, '..', 'results', 'tables', 'checks_rows.tex'), 'w').write('\n'.join(lines) + '\n')

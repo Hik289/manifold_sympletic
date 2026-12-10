@@ -91,7 +91,15 @@ def main():
             if isinstance(opt, BSymp):
                 if opt.precond is not None:
                     opt.observe(Xtr[idx])
-            opt.step()
+            try:
+                opt.step()
+            except torch.linalg.LinAlgError:
+                # the covariance of a diverging run became singular; with one step size per job this is
+                # that run's divergence, recorded like any other non-finite run
+                if K > 1:
+                    raise
+                alive[:] = False
+                break
             with torch.no_grad():
                 Pf = rep.P.data.flatten(1)
                 dead = ~torch.isfinite(Pf).all(1) | (Pf.abs().max(1).values > 1e12)
@@ -99,6 +107,8 @@ def main():
                     alive &= ~dead
                     rep.P.data[dead] = torch.eye(2 * n).expand_as(rep.P.data[dead]) if kind in ("free", "sp") \
                         else torch.zeros_like(rep.P.data[dead])
+        if not bool(alive.any()):
+            break
         if ep % a.eval_every == 0 or ep == a.epochs:
             va, te = errs(Xva, Yva), errs(Xte, Yte)
             S = rep().detach()
