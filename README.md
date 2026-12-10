@@ -28,6 +28,9 @@
 <p align="center">
   <img src="assets/main_figure.png" width="96%" alt="One step of DarbouxAdam on a symplectic weight">
 </p>
+<p align="center"><sub><b>One step of DarbouxAdam.</b> Top: steps 1–5 on a symplectic weight. Bottom: level sets in
+squeezed coordinates under a fixed metric and under the Lyapunov metric, the input moments kept between steps, and the
+guarantees. Tiles show the sign patterns of the matrices for <i>n</i> = 3.</sub></p>
 
 ## 📌 At a Glance
 
