@@ -30,10 +30,10 @@ def block(kind, key, fmt='sci', cols=M.TEACHER_COLS, floor=False):
     for m in M.METHODS:
         for s, *_ in cols:
             r = B.get((s, m))
-            if key == 'epochs':
-                # fastest run over the step-size grid
-                es = [M.epochs_to(rr) for rr in A.get((s, m), []) if 'best' in rr]
-                es = [e for e in es if e is not None]
+            if key == 'rmse100':
+                # lowest test RMSE after 100 epochs over the step-size grid
+                es = [M.rmse_at(rr, 100) for rr in A.get((s, m), []) if 'best' in rr]
+                es = [e for e in es if e is not None and finite(e)]
                 vals[(s, m)] = min(es) if es else None
             elif key == 'eparam':
                 vals[(s, m)] = M.metric(r, 'eparam')
@@ -45,9 +45,8 @@ def block(kind, key, fmt='sci', cols=M.TEACHER_COLS, floor=False):
             v = vals[(s, m)]
             col = [vals[(s, mm)] for mm in M.METHODS if vals[(s, mm)] is not None and finite(vals[(s, mm)])]
             best = min(col) if col else None
-            if key == 'epochs':
-                t = str(v) if v is not None else r'$>$2000'
-                cells.append(r'\best{' + t + '}' if v is not None and v == best else t)
+            if key == 'rmse100':
+                cells.append(M.fmt_mark(v))
             else:
                 cells.append(cell_sci(v, best, floor))
         bg = r'\rowcolor{oursbg}' if m == 'ours' else ''
@@ -95,7 +94,7 @@ def cost_rows():
 
 if __name__ == '__main__':
     outs = {
-        'app_teacher0_epochs_rows.tex': block('teacher0', 'epochs'),
+        'app_teacher0_rmse100_rows.tex': block('teacher0', 'rmse100'),
         'app_teacher_noisy_rows.tex': block('teacher', 'eparam'),
         'app_teacher_noisy_roll_rows.tex': block('teacher', 'roll1000'),
         'app_teacher_noisy_energy_rows.tex': block('teacher', 'energy10000'),
@@ -103,7 +102,6 @@ if __name__ == '__main__':
         'app_lr_rows.tex': lr_table(),
         'app_cost_rows.tex': cost_rows(),
         'ablation_rows.tex': M.ablation_table('teacher0'),
-        'ablation_main_rows.tex': M.ablation_table('teacher0', counts_only=True),
     }
     if require('lattice', 'app_lattice_roll_rows.tex'):
         outs['app_lattice_roll_rows.tex'] = M.lattice_table('rollE100')[0]

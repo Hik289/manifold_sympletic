@@ -25,13 +25,26 @@ ROWNAME = {
 }
 
 
+def plain(x):
+    """A value of at least one: two significant digits up to 99, scientific notation above."""
+    if x < 9.95:
+        return f'{x:.1f}'
+    if x < 99.5:
+        return f'{x:.0f}'
+    e = int(math.floor(math.log10(x)))
+    m = x / 10 ** e
+    if round(m, 1) >= 10:
+        m, e = m / 10, e + 1
+    return f'${m:.1f}{{\\times}}10^{{{e}}}$'
+
+
 def fmt_pct(x):
     """Percent with at most two decimals; values below 0.01% in scientific form."""
     if x is None or not finite(x):
         return r'\failval{div.}'
     p = 100 * x
     if p >= 100:
-        return r'\failval{$>$100}'
+        return r'\failval{' + plain(p) + '}'
     if p >= 10:
         return f'{p:.1f}'
     if p >= 0.1:
@@ -41,12 +54,6 @@ def fmt_pct(x):
 
 
 FLOOR = 1e-13  # relative errors below this are at the level of rounding errors
-
-
-def fmt_floor(x):
-    if x is not None and finite(x) and x < FLOOR:
-        return r'$<\!10^{-13}$'
-    return fmt_sci(x)
 
 
 def fmt_mark(x):
@@ -61,7 +68,7 @@ def fmt_sci(x):
     if x is None or not finite(x):
         return r'\failval{div.}'
     if x >= 0.995:
-        return r'\failval{$>$1}'
+        return r'\failval{' + plain(x) + '}'
     e = int(math.floor(math.log10(x)))
     m = x / 10 ** e
     if round(m, 1) >= 10:
@@ -69,25 +76,22 @@ def fmt_sci(x):
     return f'${m:.1f}{{\\times}}10^{{{e}}}$'
 
 
-def factor(x):
-    """Ratio of two errors: two significant digits below ten, an integer above."""
-    if x is None or not finite(x) or x <= 0:
-        return '--'
-    if x >= 9.95:
-        return f'{x:.0f}$\\times$'
-    e = math.floor(math.log10(x))
-    r = round(x, 1 - e)
-    if math.floor(math.log10(r)) != e:
-        e += 1
-        r = round(x, 1 - e)
-    return f'{r:.{max(1 - e, 0)}f}$\\times$'
-
-
 def epochs_to(r, thr=1e-16):
     """First evaluated epoch whose selected test error (relative MSE) is at most thr; 1e-16 is a test RMSE of 1e-8."""
     if r is None or r.get('diverged') or 'hist' not in r:
         return None
     return next((h['epoch'] for h in r['hist'] if h['test'] <= thr), None)
+
+
+def rmse_at(r, epoch):
+    """Test RMSE of the checkpoint with the lowest validation error among the evaluations up to the given epoch."""
+    if r is None or r.get('diverged') or 'hist' not in r:
+        return None
+    h = [x for x in r['hist'] if x['epoch'] <= epoch]
+    if not h:
+        return None
+    sel = min(h, key=lambda x: x['val'])
+    return math.sqrt(max(sel['test'], 0.0))
 
 
 def metric(r, key):
@@ -102,7 +106,7 @@ def metric(r, key):
     return r['best'][key]
 
 
-def teacher_table(key='eparam', kind='teacher', fmt=None, floor_count=False):
+def teacher_table(key='eparam', kind='teacher', fmt=None):
     fmt = fmt or fmt_pct
     B = best_runs(kind)
     vals = {(s, m): metric(B.get((s, m)), key) for s, _, _ in TEACHER_COLS for m in METHODS}
@@ -120,32 +124,14 @@ def teacher_table(key='eparam', kind='teacher', fmt=None, floor_count=False):
                 txt = r'\best{' + txt + '}'
             cells.append(txt)
         bg = r'\rowcolor{oursbg}' if m == 'ours' else ''
-        if floor_count:
-            # number of settings in which the method reaches the rounding level
-            k = sum(1 for s, _, _ in TEACHER_COLS if vals[(s, m)] is not None and finite(vals[(s, m)]) and vals[(s, m)] < FLOOR)
-            kt = f'{k}/{len(TEACHER_COLS)}'
-            cells.append(r'\best{' + kt + '}' if k == len(TEACHER_COLS) else kt)
         lines.append(bg + ROWNAME[m] + ' & ' + ' & '.join(cells) + r'\\')
-    if floor_count:
-        return '\n'.join(lines), vals
-    # factor of improvement over the best baseline (errors below the rounding floor count as the floor)
-    red = []
-    for s, _, _ in TEACHER_COLS:
-        o = vals[(s, 'ours')]
-        others = [vals[(s, mm)] for mm in METHODS if mm != 'ours' and vals[(s, mm)] is not None and finite(vals[(s, mm)])]
-        if o and others:
-            red.append(factor(max(min(others), FLOOR) / max(o, FLOOR)))
-        else:
-            red.append('n/a')
-    lines.append(r'\midrule')
-    lines.append(r'Best baseline / \our{} & ' + ' & '.join(red) + r'\\')
     return '\n'.join(lines), vals
 
 
 if __name__ == '__main__':
     import sys
     kind = sys.argv[1] if len(sys.argv) > 1 else 'teacher0'
-    t, vals = teacher_table(kind=kind, fmt=fmt_mark, floor_count=(kind == 'teacher0'))
+    t, vals = teacher_table(kind=kind, fmt=fmt_mark)
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, f'{kind}_rows.tex'), 'w').write(t + '\n')
     print(t)
@@ -184,13 +170,6 @@ def lattice_table(key='testE'):
             cells.append(txt)
         bg = r'\rowcolor{oursbg}' if m == 'ours' else ''
         lines.append(bg + ROWNAME[m] + ' & ' + ' & '.join(cells) + r'\\')
-    red = []
-    for s, _ in LATTICE_COLS:
-        o = vals[(s, 'ours')]
-        others = [vals[(s, mm)] for mm in LATTICE_METHODS if mm != 'ours' and vals[(s, mm)] is not None and finite(vals[(s, mm)])]
-        red.append(factor(min(others) / o) if o and others else 'n/a')
-    lines.append(r'\midrule')
-    lines.append(r'Best baseline / \our{} & ' + ' & '.join(red) + r'\\')
     return '\n'.join(lines), vals
 
 
@@ -204,10 +183,9 @@ ABL_COLS = [('chain8_m1e2_t0.45', r'$r=10^2$, $\tau=0.45$'), ('chain8_m1e4_t0.1'
 ABL_GRID = (1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2)
 
 
-def ablation_table(kind='teacher0', counts_only=False):
-    """Error at the selected step size, and how many step sizes of the grid reach the rounding floor.
-
-    counts_only: only the counts (main-text table), the largest count of each column in bold."""
+def ablation_table(kind='teacher0'):
+    """Error at the selected step size, and the median error over the six step sizes of the common grid."""
+    import statistics
     B = best_runs(kind)
     from results import all_runs
     A = all_runs(kind)
@@ -215,21 +193,15 @@ def ablation_table(kind='teacher0', counts_only=False):
     for m, name in ABL_ROWS:
         cells = []
         for s, _ in ABL_COLS:
-            r = B.get((s, m))
-            v = metric(r, 'eparam')
-            if not counts_only:
-                cells.append(fmt_mark(v))
-            # count on the common grid of six step sizes (extensions beyond it only serve the selection)
+            v = metric(B.get((s, m)), 'eparam')
+            cells.append(fmt_mark(v))
+            # the common grid of six step sizes (extensions beyond it only serve the selection)
             rs = [x for x in A.get((s, m), []) if 'best' in x and any(abs(x['lr'] - g) < 1e-12 for g in ABL_GRID)]
-            k = sum(1 for x in rs if x.get('energy_param_err') is not None and x['energy_param_err'] < FLOOR)
-            cells.append(f'{k}/{len(rs)}')
+            es = [x['energy_param_err'] if x.get('energy_param_err') is not None else float('inf') for x in rs]
+            cells.append(fmt_mark(statistics.median(es)) if es else r'\failval{div.}')
         bg = r'\rowcolor{oursbg}' if m == 'ours' else ''
-        lines.append((bg, name, cells))
-    if counts_only:
-        top = [max(int(c[j].split('/')[0]) for _, _, c in lines) for j in range(len(ABL_COLS))]
-        lines = [(bg, name, [r'\best{' + x + '}' if int(x.split('/')[0]) == top[j] else x for j, x in enumerate(c)])
-                 for bg, name, c in lines]
-    return '\n'.join(bg + name + ' & ' + ' & '.join(c) + r'\\' for bg, name, c in lines)
+        lines.append(bg + name + ' & ' + ' & '.join(cells) + r'\\')
+    return '\n'.join(lines)
 
 
 FOCUS_COLS = [('testE', 'one-step'), ('rollE100', 'rollout, $k=100$'), ('energy1000', 'energy, $k=1000$'),

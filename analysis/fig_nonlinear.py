@@ -33,16 +33,7 @@ def lattice_panel(ax, T, sy, label):
     xs = np.array(SQ, dtype=float)
     for m in NL.METHODS:
         ax.semilogy(xs, [T[(sy, s, m)][0] for s in SQ], **style.line(m))
-    # gap at the largest squeeze: best other method versus WISP
-    s = SQ[-1]
-    o = T[(sy, s, 'ours')][0]
-    b = min(T[(sy, s, m)][0] for m in NL.BASELINES)
-    x = s + 0.32
-    ax.annotate('', xy=(x, o), xytext=(x, b),
-                arrowprops=dict(arrowstyle='<->', color='#333333', lw=0.7, shrinkA=0.5, shrinkB=0.5))
-    ax.text(x + 0.09, np.sqrt(o * b), rf'{b / o:.0f}$\times$', fontsize=7.2, va='center', ha='left',
-            color=style.COLOR['ours'], fontweight='bold')
-    ax.set_xlim(-0.3, 4.3)
+    ax.set_xlim(-0.2, 3.2)
     ax.set_xticks(SQ)
     ax.set_xlabel(r'squeeze $s$')
     style.panel_label(ax, label)
@@ -72,7 +63,7 @@ def main():
     style.setup()
     T = NL.table('latsq', NL.LATTICES, SQ)
     runs = NL.load('latsq')
-    fig = plt.figure(figsize=(style.FULL, 1.62))
+    fig = plt.figure(figsize=(style.FULL, 1.82))
     gs = fig.add_gridspec(1, 2, width_ratios=[3.0, 1.1], wspace=0.24)
     sub = gs[0].subgridspec(1, 3, wspace=0.08)
     axes = [fig.add_subplot(sub[0])]
@@ -100,7 +91,7 @@ def main():
     fig.align_xlabels(axes + [axd])
     style.save(fig, os.path.join(OUT, 'fig_nonlinear'), style.FULL, dpi=300)
     for sy in NL.LATTICES:
-        print(sy, ' '.join(f's{s}: ours {T[(sy, s, "ours")][0]:.2e} gain {NL.ratio(T, sy, s):.2f}x' for s in SQ))
+        print(sy, ' '.join(f's{s}: ours {T[(sy, s, "ours")][0]:.2e} best other / ours {NL.ratio(T, sy, s):.2f}' for s in SQ))
 
 
 if __name__ == '__main__':

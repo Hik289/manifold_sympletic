@@ -16,3 +16,9 @@ logs/
 experiments/jobs_*.txt
 figures/
 results/tables/
+
+# intermediate files of Figure 1
+analysis/fig1/wisp_art.png
+analysis/fig1/layout.json
+analysis/fig1/widths.json
+analysis/fig1/main_figure.*

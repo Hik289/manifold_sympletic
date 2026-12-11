@@ -1,4 +1,4 @@
-"""WISP: covariance-whitened adaptive optimization of symplectic weights with canonical updates."""
+"""WISP: covariance-preconditioned adaptive training of symplectic weights with canonical updates."""
 from .sp import *  # noqa: F401,F403
 from .optim import SympAdam, EuclidRSGD
 from .params import FreeMatrix, CayleyParam, ExpParam, TriParam

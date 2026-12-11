@@ -2,7 +2,7 @@
 
 Every cell is the metric of the step size with the lowest validation error.  Relative test errors are given
 in units of 1e-5 with two significant digits.  Bold: best among the six baselines and WISP (the
-ablation row is not ranked).  Last row: best baseline divided by WISP."""
+ablation row is not ranked)."""
 import math
 import os
 
@@ -34,13 +34,6 @@ def two_sig(x):
     return f'{r:.{max(1 - e, 0)}f}'
 
 
-def gain(x):
-    """Ratio of two errors: two significant digits below ten, an integer above (as in Table 3)."""
-    if not math.isfinite(x):
-        return '--'
-    return (f'{x:.0f}' if x >= 9.95 else two_sig(x)) + '$\\times$'
-
-
 def rows(values, cols, scale=1e5, fmt=two_sig):
     """values[(col, method)] -> float.  Returns the LaTeX rows."""
     out = []
@@ -57,13 +50,6 @@ def rows(values, cols, scale=1e5, fmt=two_sig):
             cells.append(t)
         bg = r'\rowcolor{oursbg}' if m == 'ours' else ''
         out.append(bg + ROWNAME[m] + ' & ' + ' & '.join(cells) + r'\\')
-    g = []
-    for c in cols:
-        o = values[(c, 'ours')]
-        bs = [values[(c, m)] for m in NL.BASELINES if math.isfinite(values[(c, m)])]
-        g.append(gain(min(bs) / o) if bs and math.isfinite(o) else '--')
-    out.append(r'\midrule')
-    out.append(r'Best baseline / \our{} & ' + ' & '.join(g) + r'\\')
     return '\n'.join(out) + '\n'
 
 
@@ -89,7 +75,7 @@ def metric_values(kind, systems, squeezes, metric):
 
 
 def classic_rows(squeezes=(0, 2, 3)):
-    """Rows (system, squeeze) x columns (methods, gain) of relative test errors in units of 1e-5."""
+    """Rows (system, squeeze) x columns (methods) of relative test errors in units of 1e-5."""
     vals = metric_values('classic', NL.CLASSIC, list(squeezes), 'rel_test')
     out = []
     for i, sy in enumerate(NL.CLASSIC):
@@ -104,11 +90,8 @@ def classic_rows(squeezes=(0, 2, 3)):
                 if m in RANKED and math.isfinite(v) and t == two_sig(best * 1e5):
                     t = r'\best{' + t + '}'
                 cells.append(t)
-            o = vals[((sy, sq), 'ours')]
-            bs = [vals[((sy, sq), m)] for m in NL.BASELINES if math.isfinite(vals[((sy, sq), m)])]
-            g = gain(min(bs) / o) if bs and math.isfinite(o) else '--'
             name = (r'\multirow{%d}{*}{%s}' % (len(squeezes), NL.SYSNAME[sy])) if j == 0 else ''
-            out.append(name + f' & ${sq}$ & ' + ' & '.join(cells) + r' & ' + g + r'\\')
+            out.append(name + f' & ${sq}$ & ' + ' & '.join(cells) + r'\\')
     return '\n'.join(out) + '\n'
 
 

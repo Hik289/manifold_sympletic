@@ -1,7 +1,6 @@
 """Figure 3 (linear mass-spring chains): (a) test error versus epoch at mass ratio 1e4 (exact data), (b) error of
 the learned map versus the step size, (c) error of the learned map versus the squeeze of a canonical change of the
-input and output coordinates, (d) relative energy error of rollouts of maps learned from data with one percent
-noise, versus the horizon."""
+input and output coordinates.  The rollouts of maps learned from noisy data are in the appendix (fig_noisy.py)."""
 import os
 
 import matplotlib.pyplot as plt
@@ -157,16 +156,15 @@ def main(kind='teacher0', skind='stress0', curve_setting='chain8_m1e4_t0.1'):
     B = best_runs(kind)
     S = best_runs(skind)
     A = all_runs(kind)
-    fig = plt.figure(figsize=(style.FULL, 1.95))
+    fig = plt.figure(figsize=(style.FULL, 1.88))
     # (b) and (c) share the error axis, so they sit side by side without a gap for tick labels
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 2.08, 1.0], wspace=0.33,
-                          left=0.06, right=0.995, bottom=0.2, top=0.8)
-    sub = gs[1].subgridspec(1, 2, wspace=0.07)
-    axes = [fig.add_subplot(gs[0]), fig.add_subplot(sub[0]), fig.add_subplot(sub[1]), fig.add_subplot(gs[2])]
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 2.0], wspace=0.17,
+                          left=0.055, right=0.995, bottom=0.2, top=0.8)
+    sub = gs[1].subgridspec(1, 2, wspace=0.06)
+    axes = [fig.add_subplot(gs[0]), fig.add_subplot(sub[0]), fig.add_subplot(sub[1])]
     training_panel(axes[0], B, curve_setting)
     step_panel(axes[1], A, curve_setting)
     squeeze_panel(axes[2], S)
-    noisy_panel(axes[3])
     for ax in axes:
         frame(ax)
     from matplotlib.lines import Line2D

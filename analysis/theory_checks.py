@@ -89,7 +89,7 @@ def part_a(n=8, ratios=None, frac=0.2):
         Sigma = torch.linalg.inv(H)
         basis = sym_basis(2 * n)
         # natural (Gauss-Newton) metric: Hessian tr(H Sigma H) against itself -> condition 1 by construction;
-        # verify numerically by whitening with the Lyapunov operator
+        # verify numerically with the Lyapunov operator
         Lmat = torch.stack([(B @ Sigma + Sigma @ B).reshape(-1) for B in basis], 1)
         Bmat = torch.stack([B.reshape(-1) for B in basis], 1)
         Hq = Bmat.T @ Lmat  # form H -> tr(H (H Sigma + Sigma H)) / 2 up to factor
@@ -115,14 +115,16 @@ def part_a(n=8, ratios=None, frac=0.2):
 
 
 def part_b(n=4, steps=400, sq=1.5):
-    """Equivariance under x -> A x (inputs only), A symplectic with squeeze e^{sq}."""
+    """Equivariance under x -> A x (inputs only), A a symplectic squeeze e^{sq} in rotated coordinates
+    (compare_checks.py runs the same check for all nine methods and writes these curves)."""
     J = Jmat(n)
     H, Ss, w, dt = chain_teacher(n, 10.0, 0.2, gen=11)
     g = torch.Generator().manual_seed(3)
     X = torch.randn(512, 2 * n, generator=g) @ torch.linalg.cholesky(torch.linalg.inv(H)).T
     Y = X @ Ss.T + 0.01 * torch.randn(512, 2 * n, generator=g)
     ga = torch.Generator().manual_seed(5)
-    A = random_unitary_sp(n, gen=ga) @ squeeze(torch.exp(sq * torch.linspace(-1, 1, n))) @ random_unitary_sp(n, gen=ga)
+    U = random_unitary_sp(n, gen=ga)
+    A = U @ squeeze(torch.exp(sq * torch.linspace(-1, 1, n))) @ U.T   # a squeeze in rotated coordinates
     Ai = sp_inv(A, J)
     res = {}
     for method in ['ours', 'rsgd_e', 'lieadam', 'expo', 'adam']:

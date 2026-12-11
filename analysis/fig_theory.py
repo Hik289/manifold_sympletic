@@ -33,7 +33,7 @@ def main():
     for key, lab, c, mk, ls in rows:
         y = np.array([x[key] for x in a])
         ax.loglog(r, y, ls, color=c, marker=mk, ms=2.6, label=lab, lw=1.9 if key == 'gn' else 0.95, zorder=10 if key == 'gn' else 3)
-    ax.set_xlabel('mass ratio of the chain')
+    ax.set_xlabel('mass ratio $r$')
     ax.set_ylabel(r'condition number at $S_\star$')
     ax.set_ylim(0.3, 1e18)
     ax.set_yticks([1, 1e4, 1e8, 1e12, 1e16])
