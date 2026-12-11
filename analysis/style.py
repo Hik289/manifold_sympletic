@@ -6,7 +6,7 @@ FULL = 6.75     # ICML text width (in)
 
 OURS = 'ours'
 NAME = {
-    'ours': r'DarbouxAdam (ours)',
+    'ours': r'SymplecticAdam (ours)',
     'rsgd_e': 'Riemannian SGD (Euclidean)',
     'rsgd_l': 'Riemannian SGD (left-inv.)',
     'lieadam': 'Lie-algebra Adam',
@@ -23,14 +23,14 @@ NAME = {
     'ours_elem': 'entrywise second moment',
 }
 SHORT = {
-    'ours': 'DarbouxAdam', 'rsgd_e': 'RSGD-E', 'rsgd_l': 'RSGD-L', 'lieadam': 'LieAdam', 'tri': 'Triangular',
+    'ours': 'SymplecticAdam', 'rsgd_e': 'RSGD-E', 'rsgd_l': 'RSGD-L', 'lieadam': 'LieAdam', 'tri': 'Triangular',
     'expo': 'Exp. coord.', 'cayley': 'Cayley coord.', 'penalty': 'Adam + penalty', 'adam': 'Adam',
 }
 # One hue family per kind of method: gray for the unconstrained methods, warm colors for the parametrizations,
-# cool colors for the Riemannian methods, green for DarbouxAdam (thick line, drawn on top).
+# cool colors for the Riemannian methods, green for SymplecticAdam (thick line, drawn on top).
 COLOR = {
     'adam': '#8f8f8f', 'penalty': '#b8a07e',
-    'cayley': '#f0b429', 'expo': '#ec7c30', 'tri': '#d64550',
+    'cayley': '#e3a21a', 'expo': '#ec7c30', 'tri': '#d64550',
     'rsgd_l': '#8fbbe8', 'lieadam': '#8a6fd1', 'rsgd_e': '#2c64b5',
     'ours': '#138a3d',
     'ours_noprec': '#6fc27f', 'ours_scalar': '#a8dcb8', 'ours_geo': '#4fae74', 'ours_cayley': '#c9ead3',
@@ -65,7 +65,7 @@ def setup():
         'axes.spines.top': False, 'axes.spines.right': False,
         'lines.linewidth': 1.2, 'legend.frameon': False,
         'savefig.bbox': 'tight', 'savefig.pad_inches': 0.01, 'pdf.fonttype': 42,
-        'axes.grid': True, 'grid.color': '#e6e6e6', 'grid.linewidth': 0.5,
+        'axes.grid': True, 'axes.grid.axis': 'y', 'grid.color': '#ebebeb', 'grid.linewidth': 0.55,
     })
 
 
@@ -89,4 +89,9 @@ def save(fig, stem, width, dpi=250, tol=0.002):
 
 
 def panel_label(ax, s):
-    ax.set_title(s, loc='left', fontweight='bold', pad=3)
+    """Panel title: the tag '(a)' in bold, the rest in the regular weight."""
+    import re
+    m = re.match(r'^\(([a-z])\)\s*(.*)$', s)
+    if m:
+        s = r'$\mathbf{(' + m.group(1) + r')}$  ' + m.group(2)
+    ax.set_title(s, loc='left', pad=4, fontsize=8.2, color='#1c1c1c')

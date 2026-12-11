@@ -1,10 +1,10 @@
 """Batched versions of every method: K independent copies of one symplectic matrix, one per step size,
 trained in lockstep on the same mini-batches.  Each copy follows exactly the update of the unbatched
-method (darbouxadam.optim / torch.optim.Adam); only the arithmetic is shared.
+method (symplecticadam.optim / torch.optim.Adam); only the arithmetic is shared.
 """
 import math
 import torch
-from darbouxadam import Jmat, expm, cayley, sp_inv, proj_sp, cartan_split, tr
+from symplecticadam import Jmat, expm, cayley, sp_inv, proj_sp, cartan_split, tr
 
 METHODS = {
     "adam":     ("free", "adam", {}),
@@ -96,7 +96,7 @@ class BAdam:
 
 
 class BSymp:
-    """Batched SympAdam (darbouxadam.optim.SympAdam) for parameters of shape (K, 2n, 2n)."""
+    """Batched SympAdam (symplecticadam.optim.SympAdam) for parameters of shape (K, 2n, 2n)."""
 
     def __init__(self, p, lrs, J, side, moment2, step, precond=None, b1=0.9, b2=0.999, eps=1e-8,
                  beta_c=0.99, damping=1e-3):
@@ -169,7 +169,7 @@ class BSymp:
 
 
 class BRSGDe:
-    """Batched EuclidRSGD (darbouxadam.optim.EuclidRSGD)."""
+    """Batched EuclidRSGD (symplecticadam.optim.EuclidRSGD)."""
 
     def __init__(self, p, lrs, J, momentum=0.9):
         self.p, self.lrs, self.J, self.mom, self.buf = p, lrs, J, momentum, None

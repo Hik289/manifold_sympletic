@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>DarbouxAdam: Covariance-Whitened Adaptive Optimization on the Symplectic Group</h1>
+  <h1>SymplecticAdam: Covariance-Whitened Adaptive Optimization on the Symplectic Group</h1>
   <p>
     <a href="#-citation"><img alt="ICML 2027" src="https://img.shields.io/badge/ICML-2027-4b44ce.svg"></a>
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green.svg"></a>
@@ -21,14 +21,14 @@
 
 > Learned flow maps of Hamiltonian systems keep phase-space volume and energy over long rollouts only if they are
 > symplectic. Physical coordinates, however, are squeezed by masses and units, and every fixed metric on the
-> symplectic group inherits this squeeze. DarbouxAdam measures its steps in the Gauss–Newton metric of the layer
+> symplectic group inherits this squeeze. SymplecticAdam measures its steps in the Gauss–Newton metric of the layer
 > outputs and moves the weight along the flow of a quadratic Hamiltonian, so its iterates stay exactly symplectic
 > and its conditioning does not depend on the physics.
 
 <p align="center">
-  <img src="assets/main_figure.png" width="96%" alt="One step of DarbouxAdam on a symplectic weight">
+  <img src="assets/main_figure.png" width="96%" alt="One step of SymplecticAdam on a symplectic weight">
 </p>
-<p align="center"><sub><b>One step of DarbouxAdam.</b> Top: steps 1–5 on a symplectic weight. Bottom: level sets in
+<p align="center"><sub><b>One step of SymplecticAdam.</b> Top: steps 1–5 on a symplectic weight. Bottom: level sets in
 squeezed coordinates under a fixed metric and under the Lyapunov metric, the input moments kept between steps, and the
 guarantees. Tiles show the sign patterns of the matrices for <i>n</i> = 3.</sub></p>
 
@@ -47,7 +47,7 @@ guarantees. Tiles show the sign patterns of the matrices for <i>n</i> = 3.</sub>
 
 A symplectic weight acts on phase-space vectors $x=(q,p)\in\mathbb{R}^{2n}$ and satisfies $S^\top JS=J$, where $J$
 maps $(q,p)$ to $(p,-q)$. Every tangent direction of the symplectic group is a Hamiltonian
-matrix $JH$ with $H$ symmetric, so DarbouxAdam works with symmetric matrices throughout.
+matrix $JH$ with $H$ symmetric, so SymplecticAdam works with symmetric matrices throughout.
 
 1. **Force.** Moving the layer outputs by the flow $e^{\epsilon JH}$ changes the loss at the rate
    $\langle F,H\rangle$ with $F=\mathrm{sym}(J^\top GS^\top)$, where $G$ is the Euclidean gradient.
@@ -64,7 +64,7 @@ matrix $JH$ with $H$ symmetric, so DarbouxAdam works with symmetric matrices thr
 
 The paper proves the following results; the appendix has complete proofs.
 
-| Property | DarbouxAdam | Other ways to train symplectic weights |
+| Property | SymplecticAdam | Other ways to train symplectic weights |
 | :-- | :-- | :-- |
 | Constraint $S^\top JS=J$ | exact for every step size | exact (Riemannian), drifts (penalty) |
 | Inputs $x\mapsto Ax$, $A$ symplectic | iterates $S_tA^{-1}$, exactly | not equivariant |
@@ -81,33 +81,33 @@ All methods train the same model on the same data for 2000 epochs from the ident
 is selected by validation error from its grid, and each configuration is trained once.
 
 **Mass–spring chains with exact data.** Relative error of the learned map in the energy norm; $r$ is the mass
-ratio and $\tau$ the sampling interval as a fraction of the shortest period. ✓: below $10^{-13}$, the level of
-double-precision rounding. Floor: number of the seven settings at the rounding level.
+ratio and $\tau$ the sampling interval as a fraction of the shortest period. Bold: errors below $10^{-13}$, the level
+of double-precision rounding, which count as equal. Floor: number of the seven settings at the rounding level.
 
 | Method | $r=1$, $\tau=0.1$ | $r=1$, $\tau=0.45$ | $r=10^2$, $\tau=0.1$ | $r=10^2$, $\tau=0.45$ | $r=10^4$, $\tau=0.1$ | $r=10^4$, $\tau=0.45$ | $n=16$, $r=10^2$ | Floor |
 | :-- | :--: | :--: | :--: | :--: | :--: | :--: | :--: | :--: |
-| Adam, unconstrained | ✓ | ✓ | 5.9e-8 | 9.7e-11 | 3.4e-7 | 1.4e-5 | 2.4e-7 | 2/7 |
+| Adam, unconstrained | **1.7e-16** | **1.5e-16** | 5.9e-8 | 9.7e-11 | 3.4e-7 | 1.4e-5 | 2.4e-7 | 2/7 |
 | Adam + penalty | 2.3e-6 | 2.9e-11 | 1.5e-5 | 5.5e-6 | 7.6e-4 | 6.8e-3 | 6.8e-5 | 0/7 |
-| Cayley coordinates | ✓ | 1.5e-1 | 7.4e-13 | 4.9e-5 | 6.7e-10 | 2.7e-2 | 1.6e-13 | 1/7 |
-| Exponential coordinates | ✓ | 2.9e-2 | 1.5e-9 | 4.2e-5 | 2.1e-6 | 2.7e-2 | 2.7e-9 | 1/7 |
-| Triangular factors | 2.4e-8 | ✓ | 2.2e-8 | ✓ | 2.4e-5 | 9.5e-8 | 1.0e-7 | 2/7 |
-| RSGD, left-invariant | ✓ | 1.7e-13 | 4.1e-13 | 1.5e-12 | 1.6e-1 | &gt;1 | 2.3e-13 | 1/7 |
-| Lie-algebra Adam | ✓ | ✓ | 3.5e-9 | ✓ | 3.4e-12 | 3.4e-11 | ✓ | 4/7 |
-| RSGD, Euclidean | ✓ | ✓ | ✓ | ✓ | 2.5e-10 | 1.5e-10 | ✓ | 5/7 |
-| **DarbouxAdam (ours)** | **✓** | **✓** | **✓** | **✓** | **✓** | **✓** | **✓** | **7/7** |
+| Cayley coordinates | **5.6e-16** | 1.5e-1 | 7.4e-13 | 4.9e-5 | 6.7e-10 | 2.7e-2 | 1.6e-13 | 1/7 |
+| Exponential coordinates | **3.4e-16** | 2.9e-2 | 1.5e-9 | 4.2e-5 | 2.1e-6 | 2.7e-2 | 2.7e-9 | 1/7 |
+| Triangular factors | 2.4e-8 | **1.6e-15** | 2.2e-8 | **6.7e-15** | 2.4e-5 | 9.5e-8 | 1.0e-7 | 2/7 |
+| RSGD, left-invariant | **9.3e-14** | 1.7e-13 | 4.1e-13 | 1.5e-12 | 1.6e-1 | &gt;1 | 2.3e-13 | 1/7 |
+| Lie-algebra Adam | **3.6e-14** | **1.5e-14** | 3.5e-9 | **3.3e-14** | 3.4e-12 | 3.4e-11 | **3.2e-14** | 4/7 |
+| RSGD, Euclidean | **1.2e-14** | **8.1e-15** | **1.9e-14** | **1.4e-14** | 2.5e-10 | 1.5e-10 | **2.1e-14** | 5/7 |
+| **SymplecticAdam (ours)** | **2.4e-15** | **9.9e-15** | **2.8e-15** | **1.1e-14** | **1.1e-14** | **6.6e-15** | **7.2e-15** | **7/7** |
 
-DarbouxAdam is the only method that learns the teacher to the rounding level at every mass ratio. As the masses
+SymplecticAdam is the only method that learns the teacher to the rounding level at every mass ratio. As the masses
 spread, the condition number of every fixed geometry grows with the mass ratio and the other methods stall, while
-the metric of DarbouxAdam matches the curvature of the loss at every mass ratio.
+the metric of SymplecticAdam matches the curvature of the loss at every mass ratio.
 
 <p align="center">
   <img src="assets/fig_teacher.png" width="96%" alt="Training curves, step sizes, squeezed coordinates and noisy rollouts on mass-spring chains">
 </p>
 
-(a) DarbouxAdam reaches the rounding level at the first evaluation. (b) Every step size of the grid works, so the
+(a) SymplecticAdam reaches the rounding level at the first evaluation. (b) Every step size of the grid works, so the
 step size is easy to choose. (c) In squeezed canonical coordinates $x'=Ax$ only the rounding error of the squeezed
-coordinates remains, while the other methods lose up to twelve orders of magnitude. (d) With one percent observation
-noise, the exact methods keep the energy error of long rollouts bounded, and DarbouxAdam keeps it lowest.
+coordinates remains, while every other method has an error above $0.1$ at $s=3$. (d) With one percent observation
+noise, the exact methods keep the energy error of long rollouts bounded, and SymplecticAdam keeps it lowest.
 
 **SympNets on nonlinear lattices.** G-SympNets with seven symplectic weights on FPUT-α, Toda and Klein–Gordon
 lattices (16 sites, masses spread over a ratio of $10^3$), observed in squeezed canonical coordinates with squeeze $s$.
@@ -119,12 +119,12 @@ lattices (16 sites, masses spread over a ratio of $10^3$), observed in squeezed 
 | Relative test error at $s=3$ ($\times10^{-5}$) | FPUT-α | Toda | Klein–Gordon |
 | :-- | :--: | :--: | :--: |
 | Best other method | 800 | 790 | 710 |
-| DarbouxAdam without the Lyapunov solve | 180 | 170 | 230 |
-| **DarbouxAdam (ours)** | **5.2** | **47** | **5.0** |
+| SymplecticAdam without the Lyapunov solve | 180 | 170 | 230 |
+| **SymplecticAdam (ours)** | **5.2** | **47** | **5.0** |
 | **Gain** | **154×** | **17×** | **141×** |
 
 The gain grows with the squeeze: a squeeze makes the input covariance of the first layer ill-conditioned, and the
-Lyapunov solve whitens the force with exactly this covariance. DarbouxAdam also trains much faster (panel d).
+Lyapunov solve whitens the force with exactly this covariance. SymplecticAdam also trains much faster (panel d).
 
 **Ablations.** Number of the six step sizes $10^{-4},\dots,3\times10^{-2}$ at which each variant learns a chain to the
 rounding level. Without the Lyapunov solve the method becomes right-invariant Riemannian Adam and fails at mass
@@ -132,7 +132,7 @@ ratio $10^4$.
 
 | Variant | $r=10^2$, $\tau=0.45$ | $r=10^4$, $\tau=0.1$ | $n=16$, $r=10^2$ |
 | :-- | :--: | :--: | :--: |
-| **DarbouxAdam (full)** | 4/6 | **6/6** | **6/6** |
+| **SymplecticAdam (full)** | 4/6 | **6/6** | **6/6** |
 | no Lyapunov solve | 4/6 | 0/6 | **6/6** |
 | one second moment | **6/6** | **6/6** | 5/6 |
 | entrywise moment | 3/6 | 0/6 | 2/6 |
@@ -147,7 +147,7 @@ ratio $10^4$.
 </p>
 
 **Numerical checks of the theory.** The condition number of the loss at the teacher is one in the metric of
-DarbouxAdam at every mass ratio (a), its iterates in canonically transformed coordinates coincide with the
+SymplecticAdam at every mass ratio (a), its iterates in canonically transformed coordinates coincide with the
 original ones to rounding error (b), and symplectic estimates have rollout errors that grow linearly rather
 than geometrically (c).
 
@@ -171,12 +171,12 @@ python -m pip install -e ".[analysis,test]"
 
 ```python
 import torch
-from darbouxadam import DarbouxAdam, Jmat
+from symplecticadam import SymplecticAdam, Jmat
 
 torch.set_default_dtype(torch.float64)
 n = 4                                        # degrees of freedom; phase space has dimension 2n
 S = torch.nn.Parameter(torch.eye(2 * n))     # a symplectic weight, here the identity
-opt = DarbouxAdam([S], lr=1e-3)
+opt = SymplecticAdam([S], lr=1e-3)
 
 for x, y in loader:                          # x, y: (batch, 2n) phase-space states
     loss = ((x @ S.T - y) ** 2).mean()
@@ -190,7 +190,7 @@ print(torch.linalg.matrix_norm(S.T @ J @ S - J))   # of the order of 1e-15
 ```
 
 In a network, call `observe(i, x_i)` with the input of every symplectic weight `i` before `step()`; all other
-parameters can use any optimizer. `darbouxadam.SympAdam` exposes the variants of the paper (right- or
+parameters can use any optimizer. `symplecticadam.SympAdam` exposes the variants of the paper (right- or
 left-invariant geometry, scalar, split or entrywise second moments, exponential, geodesic or Cayley steps).
 
 ## 🔁 Reproducing the Experiments
@@ -204,7 +204,7 @@ bash scripts/make_figures.sh     # figures in figures/, LaTeX table bodies in re
 
 | Paper | Script in `analysis/` | Output |
 | :-- | :-- | :-- |
-| Figure 1 (one step of DarbouxAdam) | `main_figure.py` | `figures/main_figure.pdf` |
+| Figure 1 (one step of SymplecticAdam) | `main_figure.py` | `figures/main_figure.pdf` |
 | Figure 2 (numerical checks of the theory) | `fig_theory.py` | `figures/fig_theory.pdf` |
 | Figure 3 (chains, squeezed coordinates, noisy rollouts) | `fig_teacher.py` | `figures/fig_teacher.pdf` |
 | Figure 4 (SympNets on squeezed lattices) | `fig_nonlinear.py` | `figures/fig_nonlinear.pdf` |
@@ -262,7 +262,7 @@ python analysis/target_scale.py      # results/target_scale.json (normalization 
 ## 📁 Repository Structure
 
 ```text
-darbouxadam/                 the optimizer: DarbouxAdam, SympAdam variants, Euclidean RSGD, parametrizations,
+symplecticadam/                 the optimizer: SymplecticAdam, SympAdam variants, Euclidean RSGD, parametrizations,
                              symplectic linear algebra
 experiments/
   run_teacher.py             linear chains: teachers, data and one training run
@@ -290,9 +290,9 @@ The scripts write `data/`, `runs/`, `logs/`, `figures/` and `results/tables/`, w
 ## 📖 Citation
 
 ```bibtex
-@inproceedings{darbouxadam2027,
-  title     = {DarbouxAdam: Covariance-Whitened Adaptive Optimization on the Symplectic Group},
-  author    = {DarbouxAdam contributors},
+@inproceedings{symplecticadam2027,
+  title     = {SymplecticAdam: Covariance-Whitened Adaptive Optimization on the Symplectic Group},
+  author    = {SymplecticAdam contributors},
   booktitle = {International Conference on Machine Learning (ICML)},
   year      = {2027}
 }

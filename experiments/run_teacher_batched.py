@@ -6,7 +6,7 @@ usage: python run_teacher_batched.py --setting chain8_m1e4_t0.1 --method ours --
 """
 import argparse, json, math, os, re, time
 import torch
-from darbouxadam import Jmat, expm, sp_inv, defect, random_unitary_sp, squeeze as sqz
+from symplecticadam import Jmat, expm, sp_inv, defect, random_unitary_sp, squeeze as sqz
 from batched import METHODS, Rep, BAdam, BSymp, BRSGDe
 from run_teacher import chain_teacher
 

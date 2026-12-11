@@ -2,7 +2,7 @@
 METHODS = ["adam", "penalty", "cayley", "expo", "tri", "rsgd_l", "lieadam", "rsgd_e", "ours"]
 ROWNAME = {"adam": "Adam, unconstrained", "penalty": "Adam + penalty", "cayley": "Cayley coordinates",
            "expo": "Exponential coordinates", "tri": "Triangular factors", "rsgd_l": "RSGD, left-invariant",
-           "lieadam": "Lie-algebra Adam", "rsgd_e": "RSGD, Euclidean", "ours": "DarbouxAdam (ours)",
+           "lieadam": "Lie-algebra Adam", "rsgd_e": "RSGD, Euclidean", "ours": "SymplecticAdam (ours)",
            "ours_noprec": "without Lyapunov solve", "ours_scalar": "one second moment",
            "ours_elem": "entrywise second moment", "ours_nomom": "without momentum",
            "ours_geo": "geodesic step", "ours_cayley": "Cayley step"}

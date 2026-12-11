@@ -7,7 +7,7 @@ usage: python run_sympnet_batched.py --system fput_alpha_m1e3 --method ours --lr
 import argparse, json, math, os, time
 import numpy as np
 import torch
-from darbouxadam import Jmat, defect
+from symplecticadam import Jmat, defect
 from batched import METHODS, Rep, BAdam, BSymp, BRSGDe
 from hamsys import SYSTEMS
 import run_sympnet as single

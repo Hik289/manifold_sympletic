@@ -1,8 +1,8 @@
 """Rows of the appendix tables for the SympNet experiments (nonlinear lattices and classical systems).
 
 Every cell is the metric of the step size with the lowest validation error.  Relative test errors are given
-in units of 1e-5 with two significant digits.  Bold: best among the six baselines and DarbouxAdam (the
-ablation row is not ranked).  Last row: best baseline divided by DarbouxAdam."""
+in units of 1e-5 with two significant digits.  Bold: best among the six baselines and SymplecticAdam (the
+ablation row is not ranked).  Last row: best baseline divided by SymplecticAdam."""
 import math
 import os
 
@@ -14,7 +14,7 @@ SEC = os.path.join(HERE, '..', 'results', 'tables')
 ROWNAME = {
     'adam': 'Adam', 'cayley': 'Cayley coord.', 'expo': 'Exp. coord.',
     'tri': 'Triangular', 'lieadam': 'LieAdam', 'rsgd_e': 'RSGD-E',
-    'ours_noprec': r'\our{}, no Lyapunov solve', 'ours': r'\textbf{\our{} (ours)}',
+    'ours_noprec': r'\our{}, no Lyapunov solve', 'ours': r'\textbf{\our{}}',
 }
 RANKED = NL.BASELINES + ['ours']
 DIV = r'\failval{div.}'
@@ -103,8 +103,6 @@ def classic_rows(squeezes=(0, 2, 3)):
                 t = two_sig(v * 1e5) if math.isfinite(v) else DIV
                 if m in RANKED and math.isfinite(v) and t == two_sig(best * 1e5):
                     t = r'\best{' + t + '}'
-                if m == 'ours':
-                    t = r'\cellcolor{oursbg}' + t
                 cells.append(t)
             o = vals[((sy, sq), 'ours')]
             bs = [vals[((sy, sq), m)] for m in NL.BASELINES if math.isfinite(vals[((sy, sq), m)])]

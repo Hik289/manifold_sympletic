@@ -62,7 +62,7 @@ def table(kind, systems, squeezes):
 
 
 def ratio(T, sy, s):
-    """Best baseline error divided by the error of DarbouxAdam."""
+    """Best baseline error divided by the error of SymplecticAdam."""
     o = T[(sy, s, 'ours')][0]
     bs = [T[(sy, s, m)][0] for m in BASELINES if math.isfinite(T[(sy, s, m)][0])]
     return min(bs) / o if bs and math.isfinite(o) else float('nan')

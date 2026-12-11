@@ -10,7 +10,7 @@ usage: python run_teacher.py --setting chain8_m1e4_t0.45 --method ours --lr 1e-2
 import argparse, json, math, re, time
 import numpy as np
 import torch
-from darbouxadam import Jmat, expm, sp_inv, defect
+from symplecticadam import Jmat, expm, sp_inv, defect
 from train_lib import SymplecticLinear, Trainer, METHODS
 
 torch.set_default_dtype(torch.float64)
@@ -64,7 +64,7 @@ def main():
     Xte, Yte = X[ntr + nva:], Y[ntr + nva:]
     if sq > 0:
         # same physics in other canonical coordinates: x' = A x with a random symplectic A of squeeze e^{sq}
-        from darbouxadam import random_unitary_sp, squeeze as sqz
+        from symplecticadam import random_unitary_sp, squeeze as sqz
         ga = torch.Generator().manual_seed(99)
         A = random_unitary_sp(n, gen=ga) @ sqz(torch.exp(sq * torch.linspace(-1, 1, n))) @ random_unitary_sp(n, gen=ga)
         Ai = sp_inv(A, J)

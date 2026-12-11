@@ -11,11 +11,11 @@ OUT = os.path.join(HERE, '..', 'results', 'tables')
 
 
 def cell_sci(v, best=None, floor=False):
-    """floor=True: errors below the rounding floor print as the green check of Table 3 and are not bolded.
+    """floor=True: errors below the rounding floor tie for the best value and print in bold, as in Table 3.
     Bold marks every entry that ties with the best value at the printed precision."""
     fmt = M.fmt_mark if floor else M.fmt_sci
     t = fmt(v)
-    if v is None or not finite(v) or best is None or t.startswith((r'\floorok', r'\failval')):
+    if v is None or not finite(v) or best is None or t.startswith((r'\best', r'\failval')):
         return t
     if floor and best < M.FLOOR:
         return t

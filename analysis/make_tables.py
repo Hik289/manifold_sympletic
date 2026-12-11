@@ -21,7 +21,7 @@ METHODS = ['adam', 'penalty', 'cayley', 'expo', 'tri', 'rsgd_l', 'lieadam', 'rsg
 ROWNAME = {
     'adam': 'Adam', 'penalty': 'Adam + penalty', 'cayley': 'Cayley coord.',
     'expo': 'Exp. coord.', 'tri': 'Triangular', 'rsgd_l': 'RSGD-L',
-    'lieadam': 'LieAdam', 'rsgd_e': 'RSGD-E', 'ours': r'\textbf{\our{} (ours)}',
+    'lieadam': 'LieAdam', 'rsgd_e': 'RSGD-E', 'ours': r'\textbf{\our{}}',
 }
 
 
@@ -50,9 +50,9 @@ def fmt_floor(x):
 
 
 def fmt_mark(x):
-    """Main-text form: a green check for errors at the rounding floor, the number otherwise."""
+    """Errors below the rounding floor tie for the best value: the number in bold. Other errors: the number."""
     if x is not None and finite(x) and x < FLOOR:
-        return r'\floorok'
+        return r'\best{' + fmt_sci(x) + '}'
     return fmt_sci(x)
 
 
@@ -116,7 +116,7 @@ def teacher_table(key='eparam', kind='teacher', fmt=None, floor_count=False):
             txt = fmt(v)
             # bold every entry that ties with the best at the printed precision; none if the best is at the floor
             if (v is not None and finite(v) and best is not None and best > FLOOR and txt == fmt(best)
-                    and not txt.startswith((r'\floorok', r'\failval'))):
+                    and not txt.startswith((r'\best', r'\failval'))):
                 txt = r'\best{' + txt + '}'
             cells.append(txt)
         bg = r'\rowcolor{oursbg}' if m == 'ours' else ''

@@ -1,4 +1,4 @@
-"""DarbouxAdam: optimization of symplectic weights with canonical updates."""
+"""SymplecticAdam: optimization of symplectic weights with canonical updates."""
 from .sp import *  # noqa: F401,F403
 from .optim import SympAdam, EuclidRSGD
 from .params import FreeMatrix, CayleyParam, ExpParam, TriParam
@@ -7,8 +7,8 @@ from .sp import Jmat
 __version__ = "1.0.0"
 
 
-class DarbouxAdam(SympAdam):
-    """DarbouxAdam with the configuration used in the paper.
+class SymplecticAdam(SympAdam):
+    """SymplecticAdam with the configuration used in the paper.
 
     The force F = sym(J^T G S^T) is preconditioned by the output covariance C = S C_in S^T through the
     Lyapunov equation H C + C H = 2F, Adam moments are kept for the rotation and squeeze parts of H, and the
@@ -25,4 +25,4 @@ class DarbouxAdam(SympAdam):
                          precond="lyap", beta_c=beta_c, damping=damping)
 
 
-__all__ = ["DarbouxAdam", "SympAdam", "EuclidRSGD", "FreeMatrix", "CayleyParam", "ExpParam", "TriParam", "Jmat"]
+__all__ = ["SymplecticAdam", "SympAdam", "EuclidRSGD", "FreeMatrix", "CayleyParam", "ExpParam", "TriParam", "Jmat"]

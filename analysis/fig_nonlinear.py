@@ -16,7 +16,7 @@ from results import require
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'figures')
 SQ = [0, 1, 2, 3]
-LEG = dict(style.SHORT, ours='DarbouxAdam (ours)', ours_noprec='ours, no Lyapunov solve')
+LEG = dict(style.SHORT, ours='SymplecticAdam (ours)', ours_noprec='ours, no Lyapunov solve')
 ORDER = ['adam', 'cayley', 'expo', 'tri', 'lieadam', 'rsgd_e', 'ours_noprec', 'ours']
 CURVE = ('fput_alpha_m1e3', 3)
 
@@ -33,7 +33,7 @@ def lattice_panel(ax, T, sy, label):
     xs = np.array(SQ, dtype=float)
     for m in NL.METHODS:
         ax.semilogy(xs, [T[(sy, s, m)][0] for s in SQ], **style.line(m))
-    # gap at the largest squeeze: best other method versus DarbouxAdam
+    # gap at the largest squeeze: best other method versus SymplecticAdam
     s = SQ[-1]
     o = T[(sy, s, 'ours')][0]
     b = min(T[(sy, s, m)][0] for m in NL.BASELINES)

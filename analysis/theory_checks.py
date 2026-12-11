@@ -19,7 +19,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'experiments'))
-from darbouxadam import Jmat, expm, sp_inv, random_unitary_sp, squeeze, SympAdam, EuclidRSGD, FreeMatrix  # noqa: E402
+from symplecticadam import Jmat, expm, sp_inv, random_unitary_sp, squeeze, SympAdam, EuclidRSGD, FreeMatrix  # noqa: E402
 from train_lib import SymplecticLinear, Trainer  # noqa: E402
 from run_teacher import chain_teacher  # noqa: E402
 

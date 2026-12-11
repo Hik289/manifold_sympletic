@@ -9,7 +9,7 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'experiments'))
-from darbouxadam import Jmat  # noqa: E402
+from symplecticadam import Jmat  # noqa: E402
 from train_lib import SymplecticLinear, Trainer  # noqa: E402
 
 torch.set_default_dtype(torch.float64)
