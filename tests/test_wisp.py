@@ -1,8 +1,8 @@
 """Fast checks of the optimizer: exact symplecticity, Lyapunov solve and input equivariance."""
 import torch
 
-from symplecticadam import SymplecticAdam, Jmat
-from symplecticadam.optim import _lyap_solve
+from wisp import WISP, Jmat
+from wisp.optim import _lyap_solve
 
 torch.set_default_dtype(torch.float64)
 
@@ -28,7 +28,7 @@ def _run(A, steps=50):
     g = torch.Generator().manual_seed(1)
     target = torch.linalg.matrix_exp(0.3 * J @ torch.diag(torch.tensor([1.0, 2.0, 1.5, 0.5])))
     S = torch.nn.Parameter(torch.linalg.inv(A))
-    opt = SymplecticAdam([S], lr=1e-2)
+    opt = WISP([S], lr=1e-2)
     out = []
     for _ in range(steps):
         x = torch.randn(64, 2 * n, generator=g)

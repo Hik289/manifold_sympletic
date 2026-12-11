@@ -3,7 +3,8 @@
 # results/ (or from runs/<family>/ after a reproduction), and Markdown versions of the main tables on stdout.
 set -euo pipefail
 cd "$(dirname "$0")/../analysis"
-python main_figure.py              # Figure 1: one step of SymplecticAdam (no data)
+mkdir -p ../figures
+python main_figure.py              # Figure 1: one step of WISP as matrix tiles (no data; uses LaTeX)
 python fig_theory.py               # Figure 2: numerical checks of the theory (results/theory_checks.json)
 python fig_teacher.py              # Figure 3: mass-spring chains, squeezed coordinates, noisy rollouts
 python fig_nonlinear.py            # Figure 4: SympNets on nonlinear lattices in squeezed coordinates

@@ -43,7 +43,7 @@ def curves():
         ax.set_xticks([0, 1000, 2000])
     axes[-1].axis('off')
     h, l = axes[0].get_legend_handles_labels()
-    l = [x if x != 'SymplecticAdam' else 'SymplecticAdam (ours)' for x in l]
+    l = [x if x != 'WISP' else 'WISP (ours)' for x in l]
     axes[-1].legend(h, l, loc='center', bbox_to_anchor=(0.5, 0.42), fontsize=7, ncol=1, handlelength=1.6)
     for ax in axes[4:7]:
         ax.set_xlabel('epoch')
@@ -81,7 +81,7 @@ def lattice_rollouts(system='fput_alpha_m1e4'):
         ax.set_xlabel('rollout steps $k$')
         style.panel_label(ax, t)
     h, l = axes[0].get_legend_handles_labels()
-    l = [x if x != 'SymplecticAdam' else 'SymplecticAdam (ours)' for x in l]
+    l = [x if x != 'WISP' else 'WISP (ours)' for x in l]
     fig.legend(h, l, loc='lower center', ncol=len(l), bbox_to_anchor=(0.5, 0.99), fontsize=6.8, handlelength=1.4,
                columnspacing=0.9)
     fig.savefig(os.path.join(OUT, 'fig_app_lattice.pdf'))

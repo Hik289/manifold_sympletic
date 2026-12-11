@@ -21,8 +21,8 @@ usage: python run_sympnet_squeezed.py --system toda_m1e3 --method ours --lrs 1e-
 import argparse, json, math, os, time
 import numpy as np
 import torch
-from symplecticadam import Jmat, defect
-from symplecticadam.sp import random_unitary_sp, squeeze as sqz, sp_inv
+from wisp import Jmat, defect
+from wisp.sp import random_unitary_sp, squeeze as sqz, sp_inv
 from batched import METHODS, BAdam, BSymp, BRSGDe
 from hamsys import SYSTEMS
 from run_sympnet_batched import BNet

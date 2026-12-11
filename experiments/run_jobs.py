@@ -42,7 +42,7 @@ def main():
         if line and not line.startswith("#"):
             out, cmd = line.split(" ", 1)
             queue.append((out, cmd))
-    # one thread per process; the repository root on the path, so that symplecticadam imports without installation
+    # one thread per process; the repository root on the path, so that wisp imports without installation
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
                PYTHONPATH=os.pathsep.join(filter(None, [root, os.environ.get("PYTHONPATH")])))

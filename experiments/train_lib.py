@@ -8,7 +8,7 @@ weights.
 import math
 import torch
 import torch.nn as nn
-from symplecticadam import (Jmat, SympAdam, EuclidRSGD, FreeMatrix, CayleyParam, ExpParam, TriParam,
+from wisp import (Jmat, SympAdam, EuclidRSGD, FreeMatrix, CayleyParam, ExpParam, TriParam,
                      defect)
 
 # name -> (representation, optimizer kind, options)

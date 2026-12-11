@@ -8,7 +8,7 @@ import argparse, json, math, os, time
 import numpy as np
 import torch
 import torch.nn as nn
-from symplecticadam import Jmat
+from wisp import Jmat
 from train_lib import SymplecticLinear, Trainer, METHODS
 from hamsys import SYSTEMS
 
@@ -108,7 +108,7 @@ def main():
     Acoord = None
     if a.squeeze > 0:
         # same physics in other canonical coordinates: x' = A x, A symplectic with squeeze e^{squeeze}
-        from symplecticadam import random_unitary_sp, squeeze as sqz, sp_inv
+        from wisp import random_unitary_sp, squeeze as sqz, sp_inv
         ga = torch.Generator().manual_seed(99)
         Acoord = random_unitary_sp(n, gen=ga) @ sqz(torch.exp(a.squeeze * torch.linspace(-1, 1, n))) @ \
             random_unitary_sp(n, gen=ga)

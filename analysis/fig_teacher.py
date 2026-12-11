@@ -21,7 +21,7 @@ FLOOR = 1e-13          # rounding level of the tables
 INK = '#3a3a3a'
 SOFT = '#7a7a7a'
 
-LEG = dict(style.SHORT, ours='SymplecticAdam (ours)')
+LEG = dict(style.SHORT, ours='WISP (ours)')
 
 
 def pen(m, marker=True):

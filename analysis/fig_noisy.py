@@ -39,7 +39,7 @@ def main(kind='teacher', settings=(('chain8_m1e4_t0.1', r'(a) $r=10^4,\ \tau=0.1
         style.panel_label(ax, title)
     axes[0].set_ylabel('relative energy error')
     h, l = axes[0].get_legend_handles_labels()
-    l = [x if x != 'SymplecticAdam' else 'SymplecticAdam (ours)' for x in l]
+    l = [x if x != 'WISP' else 'WISP (ours)' for x in l]
     fig.legend(h, l, loc='lower center', ncol=5, bbox_to_anchor=(0.5, 0.985), fontsize=6.5, handlelength=1.4,
                columnspacing=0.8, handletextpad=0.3)
     os.makedirs(OUT, exist_ok=True)

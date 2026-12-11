@@ -1,4 +1,4 @@
-"""SymplecticAdam: optimization of symplectic weights with canonical updates."""
+"""WISP: covariance-whitened adaptive optimization of symplectic weights with canonical updates."""
 from .sp import *  # noqa: F401,F403
 from .optim import SympAdam, EuclidRSGD
 from .params import FreeMatrix, CayleyParam, ExpParam, TriParam
@@ -7,11 +7,11 @@ from .sp import Jmat
 __version__ = "1.0.0"
 
 
-class SymplecticAdam(SympAdam):
-    """SymplecticAdam with the configuration used in the paper.
+class WISP(SympAdam):
+    """WISP with the configuration used in the paper.
 
     The force F = sym(J^T G S^T) is preconditioned by the output covariance C = S C_in S^T through the
-    Lyapunov equation H C + C H = 2F, Adam moments are kept for the rotation and squeeze parts of H, and the
+    Lyapunov equation H C + C H = 2F, separate adaptive moments are kept for the rotation and squeeze parts of H, and the
     weight moves by the canonical update S <- exp(-lr J U) S, so every iterate is exactly symplectic.
 
     Call ``observe(i, x)`` with the inputs ``x`` (batch x 2n) of parameter ``i`` before ``step()``.
@@ -25,4 +25,4 @@ class SymplecticAdam(SympAdam):
                          precond="lyap", beta_c=beta_c, damping=damping)
 
 
-__all__ = ["SymplecticAdam", "SympAdam", "EuclidRSGD", "FreeMatrix", "CayleyParam", "ExpParam", "TriParam", "Jmat"]
+__all__ = ["WISP", "SympAdam", "EuclidRSGD", "FreeMatrix", "CayleyParam", "ExpParam", "TriParam", "Jmat"]

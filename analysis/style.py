@@ -6,7 +6,7 @@ FULL = 6.75     # ICML text width (in)
 
 OURS = 'ours'
 NAME = {
-    'ours': r'SymplecticAdam (ours)',
+    'ours': r'WISP (ours)',
     'rsgd_e': 'Riemannian SGD (Euclidean)',
     'rsgd_l': 'Riemannian SGD (left-inv.)',
     'lieadam': 'Lie-algebra Adam',
@@ -23,11 +23,11 @@ NAME = {
     'ours_elem': 'entrywise second moment',
 }
 SHORT = {
-    'ours': 'SymplecticAdam', 'rsgd_e': 'RSGD-E', 'rsgd_l': 'RSGD-L', 'lieadam': 'LieAdam', 'tri': 'Triangular',
+    'ours': 'WISP', 'rsgd_e': 'RSGD-E', 'rsgd_l': 'RSGD-L', 'lieadam': 'LieAdam', 'tri': 'Triangular',
     'expo': 'Exp. coord.', 'cayley': 'Cayley coord.', 'penalty': 'Adam + penalty', 'adam': 'Adam',
 }
 # One hue family per kind of method: gray for the unconstrained methods, warm colors for the parametrizations,
-# cool colors for the Riemannian methods, green for SymplecticAdam (thick line, drawn on top).
+# cool colors for the Riemannian methods, green for WISP (thick line, drawn on top).
 COLOR = {
     'adam': '#8f8f8f', 'penalty': '#b8a07e',
     'cayley': '#e3a21a', 'expo': '#ec7c30', 'tri': '#d64550',

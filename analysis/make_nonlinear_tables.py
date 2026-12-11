@@ -1,8 +1,8 @@
 """Rows of the appendix tables for the SympNet experiments (nonlinear lattices and classical systems).
 
 Every cell is the metric of the step size with the lowest validation error.  Relative test errors are given
-in units of 1e-5 with two significant digits.  Bold: best among the six baselines and SymplecticAdam (the
-ablation row is not ranked).  Last row: best baseline divided by SymplecticAdam."""
+in units of 1e-5 with two significant digits.  Bold: best among the six baselines and WISP (the
+ablation row is not ranked).  Last row: best baseline divided by WISP."""
 import math
 import os
 

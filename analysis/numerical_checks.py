@@ -11,8 +11,8 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'experiments'))
-from symplecticadam import Jmat, expm, proj_sp, sp_inv, defect, random_sym, random_unitary_sp, squeeze  # noqa: E402
-from symplecticadam.optim import _lyap_solve  # noqa: E402
+from wisp import Jmat, expm, proj_sp, sp_inv, defect, random_sym, random_unitary_sp, squeeze  # noqa: E402
+from wisp.optim import _lyap_solve  # noqa: E402
 from run_teacher import chain_teacher  # noqa: E402
 
 torch.set_default_dtype(torch.float64)
