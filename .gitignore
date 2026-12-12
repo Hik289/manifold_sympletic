@@ -1,0 +1,16 @@
+# Python and tool caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# outputs of the scripts (datasets, runs, logs, job lists)
+data/
+runs/
+logs/
+experiments/jobs_*.txt
