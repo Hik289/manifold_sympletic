@@ -24,6 +24,7 @@
 <p align="center">
   <img src="assets/main_figure.png" width="96%" alt="One step of WISP on a symplectic weight">
 </p>
+<p align="center"><sub>One step of WISP on a symplectic weight. Left: the WISP step keeps the weight on the symplectic group, while a Euclidean step leaves it. Steps 1–4: force, Lyapunov preconditioning by the output covariance, separate moments for rotations and squeezes, canonical update. Bottom: the guarantees proved in the paper.</sub></p>
 
 ## 📌 At A Glance
 
