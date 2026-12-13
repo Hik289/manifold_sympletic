@@ -22,7 +22,7 @@
 > Hamiltonian flow, so every iterate is exactly symplectic and the conditioning does not depend on the physics.
 
 <p align="center">
-  <img src="assets/main_figure.png" width="96%" alt="One step of WISP on a symplectic weight">
+  <img src="assets/main_figure.png" width="96%" alt="Overview of WISP: conditioning at a linear Hamiltonian teacher, the canonical flow on Sp(2n), and one step of the optimizer">
 </p>
 
 ## 📌 At A Glance
@@ -48,7 +48,7 @@ symplectic group is a Hamiltonian matrix $JH$ with $H$ symmetric, so WISP works 
    $\widetilde HC+C\widetilde H=2F$, computed from one eigendecomposition of $C$.
 3. **Hamiltonian moments.** Averages of symmetric matrices need no transport. The rotation part
    $\frac12(\widetilde H-J\widetilde HJ)$ and the squeeze part $\frac12(\widetilde H+J\widetilde HJ)$ get separate second moments.
-4. **Canonical update.** $S_{t+1}=e^{-\eta_tJU_t}S_t$ is the flow of the quadratic Hamiltonian $\frac12x^\top U_tx$,
+4. **Canonical update.** $S_{t+1}=e^{-\eta_tJU_t}S_t$ is the time-$\eta_t$ flow of the quadratic Hamiltonian $-\frac12x^\top U_tx$,
    so every iterate is symplectic for every step size.
 
 | Property | WISP | Other ways to train symplectic weights |
