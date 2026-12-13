@@ -61,7 +61,7 @@ Every tangent direction of the symplectic group is a Hamiltonian matrix $JH$ wit
 with symmetric matrices only. For a layer $y=Sx$ with Euclidean gradient $G$ and output covariance $C$, a step is
 
 ```math
-F=\operatorname{sym}\bigl(J^\top G S^\top\bigr),\qquad
+F=\mathrm{sym}\bigl(J^\top G S^\top\bigr),\qquad
 \widetilde H C+C\widetilde H=2F,\qquad
 S_{t+1}=e^{-\eta_t J U_t}\,S_t ,
 ```
