@@ -138,7 +138,7 @@ same path on inputs $x$ and $Ax$ and is perfectly conditioned at the teacher.
 | RSGD-E | 5.3×10<sup>−13</sup> | 0.59 | 1.0×10<sup>4</sup> |
 | **WISP (ours)** | 1.9×10<sup>−14</sup> | **1.7×10<sup>−14</sup>** | **1** |
 
-<sub>Defect: $\lVert S^\top JS-J\rVert_F/\lVert J\rVert_F$ of the trained weight ($r=10^4$, $\tau=0.1$). Equivariance gap: largest relative distance $`\lVert S'_tA-S_t\rVert_F/\lVert S_t\rVert_F`$ between the iterates $S_t$ on the inputs $x$ and $`S'_t`$ on $Ax$ for a squeeze $A\in\mathrm{Sp}(8)$, over 400 steps. $\kappa$ at $S_\star$: condition number of the loss at the teacher ($n=8$, $r=10^4$) in the metric or coordinates of each method.</sub>
+<sub>Defect: ‖<i>S</i><sup>⊤</sup><i>JS</i>&nbsp;−&nbsp;<i>J</i>‖<sub><i>F</i></sub>/‖<i>J</i>‖<sub><i>F</i></sub> of the trained weight (<i>r</i>&nbsp;=&nbsp;10<sup>4</sup>, <i>τ</i>&nbsp;=&nbsp;0.1). Equivariance gap: largest relative distance ‖<i>S</i>′<sub><i>t</i></sub><i>A</i>&nbsp;−&nbsp;<i>S</i><sub><i>t</i></sub>‖<sub><i>F</i></sub>/‖<i>S</i><sub><i>t</i></sub>‖<sub><i>F</i></sub> between the iterates <i>S</i><sub><i>t</i></sub> on the inputs <i>x</i> and <i>S</i>′<sub><i>t</i></sub> on <i>Ax</i> for a squeeze <i>A</i>&nbsp;∈&nbsp;Sp(8), over 400 steps. <i>κ</i>: condition number of the loss at the teacher (<i>n</i>&nbsp;=&nbsp;8, <i>r</i>&nbsp;=&nbsp;10<sup>4</sup>) in the metric or coordinates of each method.</sub>
 
 ### Mass–spring chains
 
@@ -171,7 +171,7 @@ of the loss at any mass ratio, so its rate does not depend on the masses.
 | RSGD-E | **1.2×10<sup>−14</sup>** | **8.1×10<sup>−15</sup>** | **1.9×10<sup>−14</sup>** | **1.4×10<sup>−14</sup>** | 2.5×10<sup>−10</sup> | 1.5×10<sup>−10</sup> |
 | **WISP (ours)** | **2.4×10<sup>−15</sup>** | **9.9×10<sup>−15</sup>** | **2.8×10<sup>−15</sup>** | **1.1×10<sup>−14</sup>** | **1.1×10<sup>−14</sup>** | **6.6×10<sup>−15</sup>** |
 
-<sub>Relative error of the learned map in the energy norm, for a chain of 8 masses. $r$: mass ratio; $\tau$: sampling interval as a fraction of the shortest period. Bold: errors below $10^{-13}$, the rounding level of double precision. <code>python analysis/summarize.py</code> prints this table with the chain of 16 masses.</sub>
+<sub>Relative error of the learned map in the energy norm, for a chain of 8 masses. <i>r</i>: mass ratio; <i>τ</i>: sampling interval as a fraction of the shortest period. Bold: errors below 10<sup>−13</sup>, the rounding level of double precision. <code>python analysis/summarize.py</code> prints this table with the chain of 16 masses.</sub>
 
 </details>
 
@@ -219,7 +219,7 @@ from wisp import WISP, Jmat
 torch.manual_seed(0)
 torch.set_default_dtype(torch.float64)
 
-# A symplectic teacher on R^(2n), observed in badly scaled canonical coordinates.
+# A symplectic teacher, observed in badly scaled canonical coordinates.
 n = 4
 J = Jmat(n)
 A = torch.randn(2 * n, 2 * n)
@@ -235,12 +235,13 @@ for step in range(1000):
     loss = ((x @ S.T - x @ S_star.T) ** 2).mean()
     S.grad = None
     loss.backward()
-    opt.observe(0, x)      # the input of weight 0, for the output covariance
-    opt.step()             # S stays exactly symplectic
+    opt.observe(0, x)   # input of weight 0, for the output covariance
+    opt.step()          # S stays exactly symplectic
 
+norm = torch.linalg.matrix_norm
 with torch.no_grad():
-    error = torch.linalg.matrix_norm(S - S_star) / torch.linalg.matrix_norm(S_star)
-    defect = torch.linalg.matrix_norm(S.T @ J @ S - J)
+    error = norm(S - S_star) / norm(S_star)
+    defect = norm(S.T @ J @ S - J)
 print(f"relative error {error:.1e}, symplectic defect {defect:.1e}")
 # relative error 3.8e-10, symplectic defect 3.9e-14
 ```
