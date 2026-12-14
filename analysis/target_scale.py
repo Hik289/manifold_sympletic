@@ -31,7 +31,7 @@ def main():
     found = [sy for sy in SYSTEMS if os.path.exists(os.path.join(a.data, f'{sy}.npz'))]
     if not found:
         print(f'skipping target_scale: no datasets in {os.path.relpath(a.data)} '
-              '(write them with experiments/make_data.py, see the README)')
+              '(write them with experiments/make_data.py)')
         return
     if len(found) < len(SYSTEMS):
         print('no datasets of ' + ', '.join(sy for sy in SYSTEMS if sy not in found) + ': their values are kept')
